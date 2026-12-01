@@ -11,7 +11,7 @@ services:
       - ./.docker/mariadb:/var/lib/mysql
       - ./db_moment-jeux.sql:/docker-entrypoint-initdb.d/01-db_moment-jeux.sql:ro
     healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      test: ["CMD-SHELL", "cp /var/lib/mysql/.my-healthcheck.cnf /tmp/mariadb-healthcheck.cnf && chmod 600 /tmp/mariadb-healthcheck.cnf && healthcheck.sh --defaults-file=/tmp/mariadb-healthcheck.cnf --connect --innodb_initialized"]
       interval: 10s
       timeout: 5s
       retries: 5
