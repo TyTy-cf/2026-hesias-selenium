@@ -2,6 +2,7 @@ package fr.kevin.moment_jeux.correction.pages;
 
 import fr.kevin.moment_jeux.correction.utils.TestConfig;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
@@ -11,11 +12,12 @@ import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.List;
 
 public abstract class BasePage {
 
-    protected static final String BASE_URL = "http://localhost:" + TestConfig.get("server.port");
+    public static final String BASE_URL = TestConfig.get("base.url", "http://localhost:" + TestConfig.get("server.port"));
     protected static final String HOME_PATH = "/";
     protected static final String LOGIN_PATH = "/login";
     protected static final String REGISTER_PATH = "/inscription";
@@ -105,6 +107,20 @@ public abstract class BasePage {
         WebElement field = waitVisible(locator);
         field.clear();
         field.sendKeys(text);
+    }
+
+    /**
+     * Le rendu d'un input type="date" dépend du navigateur et de sa locale (jj/mm/aaaa sous Chrome FR,
+     * mm/dd/yyyy sous Firefox en-US...) : la saisie clavier n'est donc pas portable.
+     * La valeur HTML, elle, est toujours au format ISO (yyyy-MM-dd).
+     */
+    protected void typeDate(By locator, LocalDate date) {
+        WebElement field = waitVisible(locator);
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].value = arguments[1];"
+                        + "arguments[0].dispatchEvent(new Event('input', {bubbles: true}));"
+                        + "arguments[0].dispatchEvent(new Event('change', {bubbles: true}));",
+                field, date.toString());
     }
 
     protected boolean isPresent(By locator) {

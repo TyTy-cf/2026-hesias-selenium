@@ -3,6 +3,8 @@ package fr.kevin.moment_jeux.correction.pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class RegisterPage extends BasePage {
@@ -14,6 +16,8 @@ public class RegisterPage extends BasePage {
     private final By submitButton = By.cssSelector("button[type='submit']");
     private final By errorMessages = By.cssSelector(".invalid-feedback");
     private final By nicknameError = By.id("nickname.errors");
+
+    private static final DateTimeFormatter BIRTH_DATE_FORMAT = DateTimeFormatter.ofPattern("ddMMyyyy");
 
     public RegisterPage(WebDriver driver) {
         super(driver);
@@ -27,7 +31,7 @@ public class RegisterPage extends BasePage {
     public RegisterPage fillForm(String nickname, String email, String birthDate, String password) {
         type(this.nickname, nickname);
         type(this.email, email);
-        type(this.birthedAt, birthDate);
+        typeDate(this.birthedAt, LocalDate.parse(birthDate, BIRTH_DATE_FORMAT));
         type(this.password, password);
         return this;
     }

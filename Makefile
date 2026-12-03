@@ -44,3 +44,34 @@ db-test:
 
 ar:
 	JAVA_TOOL_OPTIONS="-Djava.net.preferIPv4Stack=true" ./mvnw allure:serve
+
+test:
+	time ./mvnw test
+
+# ---------- Selenium Grid ----------
+GRID      = $(DC) -f grid.yaml
+GRID_ENV  = GRID_URL=http://localhost:4444 BASE_URL=http://host.docker.internal:8082
+
+grid-up:
+	$(GRID) up -d --wait
+
+grid-down:
+	$(GRID) down
+
+grid-logs:
+	$(GRID) logs -f
+
+BROWSER ?= chrome
+test-grid:
+	$(MAKE) grid-up
+	$(GRID_ENV) BROWSER=$(BROWSER) ./mvnw test
+	$(MAKE) grid-down
+
+test-grid-all:
+	$(MAKE) grid-up
+	$(GRID_ENV) BROWSER=chrome ./mvnw test
+	$(GRID_ENV) BROWSER=firefox ./mvnw test
+	$(MAKE) grid-down
+
+test-grid-once:
+	$(MAKE) test-grid BROWSER=$(BROWSER); status=$$?; $(MAKE) grid-down; exit $$status

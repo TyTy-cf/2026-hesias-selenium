@@ -1,0 +1,36 @@
+name: moment-jeux-grid
+
+x-options: &selenium-env
+  SE_EVENT_BUS_HOST: selenium-hub
+  SE_EVENT_BUS_PUBLISH_PORT: 4442
+  SE_EVENT_BUS_SUBSCRIBE_PORT: 4443
+  SE_NODE_MAX_SESSIONS: 4
+  SE_NODE_OVERRIDE_MAX_SESSIONS: "true"
+  LANGUAGE: fr_FR
+
+services:
+  selenium-hub:
+    image: selenium/hub:latest
+    ports:
+      - "4444:4444"
+    healthcheck:
+      test: ["CMD", "/opt/bin/check-grid.sh", "--host", "0.0.0.0", "--port", "4444"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  chrome:
+    image: selenium/node-chrome:latest
+    shm_size: 2gb
+    depends_on: [selenium-hub]
+    environment: *selenium-env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  firefox:
+    image: selenium/node-firefox:latest
+    shm_size: 2gb
+    depends_on: [selenium-hub]
+    environment: *selenium-env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
